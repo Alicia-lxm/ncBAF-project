@@ -1,0 +1,6 @@
+manorm --p1 /home/D106_home/D106_LXM/ATAC_seq/221214_SWISNF_Tumor_formation/Genrich/Tumor_Rosa_471_m.bam.narrowPeak  \
+--p2 /home/D106_home/D106_LXM/ATAC_seq/221214_SWISNF_Tumor_formation/Genrich/Tumor_Brd9_463_m.bam.narrowPeak \
+--r1 /home/D106_home/D106_LXM/ATAC_seq/221214_SWISNF_Tumor_formation/markdup/bam/Tumor_Rosa_471_m.bam_col_fix_pos_markdup.bam \
+--r2 /home/D106_home/D106_LXM/ATAC_seq/221214_SWISNF_Tumor_formation/markdup/bam/Tumor_Brd9_463_m.bam_col_fix_pos_markdup.bam \
+--n1 Tumor_Rosa_471 --n2 Tumor_Brd9_463 --rf bam --pe -p 0.001 \
+-o /home/D106_home/D106_LXM/ATAC_seq/221214_SWISNF_Tumor_formation/R/MAnorm/Tumor_Rosa_471_vs_Tumor_Brd9_463  

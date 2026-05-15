@@ -1,0 +1,27 @@
+library(ComplexHeatmap)
+library(genefilter)
+library(circlize)
+library(RColorBrewer)
+library(fastcluster)
+library(stats)
+
+#输入数据并转换为matrix
+A <- read.table("/home/your_pathway/file.txt",header=T, row.names = 1)
+mat <- as.matrix(A)
+mat=(mat - rowMeans(mat)) / (rowSds(as.matrix(mat)))  [row(mat)]  #z-score
+col_fun = colorRamp2(c(-2, 0, 2), c("#2166AC", "white", "#CA0020"))
+Heatmap(mat,col =col_fun, cluster_columns = FALSE,show_row_names = TRUE)
+
+
+#输出分组信息
+ht = Heatmap(mat,col =col_fun, cluster_columns = FALSE,show_row_names = FALSE, km=2)
+ht = draw(ht)
+# Saving row names of cluster one
+c1 <- t(t(row.names(mat[row_order(ht)[[1]],])))
+write.table(c1,"/home/your_pathway/Heatmap_cluster_1.txt", sep="\n", quote=F, row.names=F,col.names=F)
+
+# Saving row names of cluster two
+c2 <- t(t(row.names(mat[row_order(ht)[[2]],])))
+write.table(c2,"/home/your_pathway/Heatmap_cluster_2.txt", sep="\n", quote=F, row.names=F,col.names=F)
+
+

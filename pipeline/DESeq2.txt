@@ -1,0 +1,30 @@
+sampleNames <- c("Brd9-235", "Brd9-266", "Brd9-272", "Brd9-280", "G1-238", "G1-268", "G1-273", "G1-285", "Rosa-228", "Rosa-265", "Rosa-276", "S2-278", "S2-282", "S2-292")
+
+#输入数据
+data <- read.table("/mnt/LXM/240629_RNA_PKC_ADM_D2/featureCounts/mm10/Counts_all_genename_mm10_ncBAF_D2.txt", header=TRUE, quote="\t", skip=1)
+data
+names(data)[7:20] <- sampleNames
+countData <- as.matrix(data[7:20])
+rownames(countData) <- data$Geneid
+database <- data.frame(name=sampleNames, condition=c("Brd9", "Brd9", "Brd9", "Brd9", "G1", "G1", "G1", "G1", "Rosa", "Rosa", "Rosa", "S2", "S2", "S2"))
+rownames(database) <- sampleNames
+
+## 设置分组信息并构建dds对象
+dds <- DESeqDataSetFromMatrix(countData, colData=database, design= ~ condition)
+dds <- dds[ rowSums(counts(dds)) > 1, ]
+
+# get the size factors
+dds.sizefactor <- estimateSizeFactors(dds)
+sizeFactors(dds.sizefactor) 
+write.table(sizeFactors(dds.sizefactor),"sizefactor.csv",sep="\t")
+
+#deseq
+dds <- DESeq(dds)
+
+acinar_vs_ADM <- results(dds, contrast = c("condition", "acinar","ADM_KD2"))
+resdata <- merge(as.data.frame(acinar_vs_ADM), as.data.frame(counts(dds, normalized=TRUE)),by="row.names",sort=FALSE)
+write.csv(resdata, "acinar_vs_ADM.csv", row.names=FALSE)
+
+acinar_vs_PanIN <- results(dds, contrast = c("condition", "acinar","PanIN"))
+resdata <- merge(as.data.frame(acinar_vs_PanIN), as.data.frame(counts(dds, normalized=TRUE)),by="row.names",sort=FALSE)
+write.csv(resdata, "acinar_vs_PanIN.csv", row.names=FALSE)

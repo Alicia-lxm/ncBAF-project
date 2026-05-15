@@ -1,0 +1,21 @@
+library(DiffBind)
+
+setwd("/home/your_pathway/R/DiffBind")
+#∂¡»Î
+sample <- dba(sampleSheet="/home/your_pathway/DiffBind/SampleSheet.csv")
+dbObj_sample <- dba.count(sample, bUseSummarizeOverlaps=TRUE)
+dba.plotPCA(dbObj_sample,attributes=DBA_FACTOR, label=DBA_ID)
+
+#≤Ó“Ï∑÷Œˆ
+dbObj <- dba.contrast(dbObj_sample, group1 = dbObj_sample$masks$zero, group2 = dbObj_sample$masks$fourandeight)
+dbObj <- dba.analyze(dbObj, method=DBA_ALL_METHODS)
+comp.DEseq <- dba.report(dbObj, method=DBA_DESEQ2, contrast = 1, th=1)
+out <- as.data.frame(comp.DEseq)
+write.table(out, file="/home/your_pathway/R/DiffBind/DE_deseq2.txt", sep="\t", quote=F, col.names = NA)
+deseq.bed_Arid1a <- out[ which(out$FDR < 0.05 & out$Fold > 0), 
+                         c("seqnames", "start", "end", "strand", "Fold")]
+write.table(deseq.bed_Arid1a, file="/home/your_pathway/R/DiffBind/file1.bed", sep="\t", quote=F, row.names=F, col.names=F)
+
+deseq.bed_Arid1a <- out[ which(out$FDR < 0.05 & out$Fold < 0), 
+                         c("seqnames", "start", "end", "strand", "Fold")]
+write.table(deseq.bed_Arid1a, file="/home/your_pathway/R/DiffBind/file2.bed", sep="\t", quote=F, row.names=F, col.names=F)

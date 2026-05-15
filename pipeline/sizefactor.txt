@@ -1,0 +1,18 @@
+library(DESeq2)
+
+#peaks_region
+sampleNames <- c("acinar_Rosa_58", "acinar_Rosa_60", "acinar_Smarca5_69", "acinar_Smarca5_70", "K_0h_Rosa_211", "K_0h_Rosa_212", "K_0h_Smarca5_213", "K_0h_Smarca5_218", "K_8h_Rosa_236", "K_8h_Rosa_261", "K_8h_Smarca5_250", "K_8h_Smarca5_262", "K_24h_Rosa_72", "K_24h_Rosa_133", "K_24h_Rosa_247", "K_24h_Rosa_266", "K_24h_Rosa_372", "K_24h_Smarca5_73", "K_24h_Smarca5_274", "K_24h_Smarca5_373", "K_24h_Smarca5_376", "K_D2_Rosa_495", "K_D2_Rosa_499", "K_D2_Rosa_79", "K_D2_Rosa_85", "K_D2_Rosa_258", "K_D2_Smarca5_61", "K_D2_Smarca5_80", "K_D2_Smarca5_498", "K_D2_Smarca5_273", "K_D2_Smarca5_411", "K_D7_Rosa_543", "K_D7_Rosa_717", "K_D7_Rosa_724", "K_D7_Rosa_805", "K_D7_Smarca5_541", "K_D7_Smarca5_546", "K_D7_Smarca5_722", "K_D7_Smarca5_770", "LY_PanIN1", "LY_PanIN2", "LY_Tumor1", "LY_Tumor2")
+data <- read.table("/home/D106_home/D106_HJ/MyData/ATAC_seq/ADM_24h_D2_2nd/featureCounts/sizefactor/Counts_all_peaks.txt", header=TRUE, quote="\t", skip=1)
+names(data)[7:49] <- sampleNames
+countData <- as.matrix(data[7:49])
+rownames(countData) <- data$Geneid
+database <- data.frame(name=sampleNames, condition=c("acinar_Rosa", "acinar_Rosa", "acinar_Smarca5", "acinar_Smarca5", "K_0h_Rosa", "K_0h_Rosa", "K_0h_Smarca5", "K_0h_Smarca5", "K_8h_Rosa", "K_8h_Rosa", "K_8h_Smarca5", "K_8h_Smarca5", "K_24h_Rosa", "K_24h_Rosa", "K_24h_Rosa", "K_24h_Rosa", "K_24h_Rosa", "K_24h_Smarca5", "K_24h_Smarca5", "K_24h_Smarca5", "K_24h_Smarca5", "K_D2_Rosa", "K_D2_Rosa", "K_D2_Rosa", "K_D2_Rosa", "K_D2_Rosa", "K_D2_Smarca5", "K_D2_Smarca5", "K_D2_Smarca5", "K_D2_Smarca5", "K_D2_Smarca5", "K_D7_Rosa", "K_D7_Rosa", "K_D7_Rosa", "K_D7_Rosa", "K_D7_Smarca5", "K_D7_Smarca5", "K_D7_Smarca5", "K_D7_Smarca5", "LY_PanIN", "LY_PanIN", "LY_Tumor", "LY_Tumor"))
+rownames(database) <- sampleNames
+## 设置分组信息并构建dds对象
+dds <- DESeqDataSetFromMatrix(countData, colData=database, design= ~ condition)
+dds <- dds[ rowSums(counts(dds)) > 1, ]
+# get the size factors
+dds.sizefactor <- estimateSizeFactors(dds)
+sizeFactors(dds.sizefactor) 
+write.table(sizeFactors(dds.sizefactor),"sizefactor_allpeaks.csv",sep="\t")
+
